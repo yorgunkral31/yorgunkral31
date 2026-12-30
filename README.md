@@ -40,12 +40,12 @@ E-commerce payment integration and automated invoicing for two specialty coffee 
 Systems-level C++ / Metal work on the Sonic Unleashed static recompilation, used by the community:
 
 - [iOS build — experimental IPA](https://github.com/yorgunkral31/UnleashedRecomp/releases/tag/ios-20261102): launches on iOS 27 with the UIScene lifecycle, fills the screen in landscape, survives lock/unlock and app switching, touch controls and on-device install, up to 120 FPS (ProMotion) on iPhone 16 Pro. Built on the port by [@Markos-Th09](https://github.com/Markos-Th09).
-- [macOS build (Apple Silicon, native Metal)](https://github.com/yorgunkral31/UnleashedRecomp/releases/tag/metal-20261110), on top of the native Metal backend by [@squidbus](https://github.com/squidbus); featured in a [setup video by Andrew Tsai](https://youtu.be/Vx8nz7RmLm8).
+- [macOS build (Apple Silicon, native Metal)](https://github.com/yorgunkral31/UnleashedRecomp/releases/tag/metal-20261230), on top of the native Metal backend by [@squidbus](https://github.com/squidbus); featured in a [setup video by Andrew Tsai](https://youtu.be/Vx8nz7RmLm8).
 
 Root-cause fixes on the iOS port, each found on device from crash reports and traces:
 
 - **Crash on every second unlock.** The suspend path drained the GPU after the frame's command list was already open, and the drain submits command list 0, so a frame suspended at index 0 resumed into a closed list and crashed in the driver. Moved the drain before the list is begun; verified over 21 lock/unlock cycles. ([commit](https://github.com/yorgunkral31/UnleashedRecomp/commit/073a6b3))
-- **macOS build crashing at launch on older macOS.** Found from user reports: every Metal shader had been compiled for macOS 27 only. Pinned the shader compiler to the app's minimum (macOS 13). ([commit](https://github.com/yorgunkral31/UnleashedRecomp/commit/cf57aee))
+- **macOS build crashing at launch on older macOS.** Found from user reports: every Metal shader had been compiled for macOS 27 only. Pinned the shader compilers to the app's minimum (macOS 13); a first fix missed the app's own 23 shaders, which a user's issue caught, so I added a check on a macOS 15 machine that loads every Metal library in the build. ([fix 1](https://github.com/yorgunkral31/UnleashedRecomp/commit/cf57aee), [fix 2](https://github.com/yorgunkral31/UnleashedRecomp/commit/10fef76), [issue](https://github.com/yorgunkral31/UnleashedRecomp/issues/1))
 - **Image squashed into half the screen.** Measured the view hierarchy on device: SDL's Metal view stayed at its portrait launch size because UIKit never resizes a swapped-in root view. ([commit](https://github.com/yorgunkral31/UnleashedRecomp/commit/29140b6))
 - **Suspend/resume freezes and watchdog kills**, a boot deadlock, and missing game-specific shader logic in the cross-compiled shader recompiler. ([findings](https://github.com/hedge-dev/UnleashedRecomp/pull/1767))
 
